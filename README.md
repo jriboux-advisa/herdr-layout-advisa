@@ -4,7 +4,9 @@ Le layout `bureau` pour [herdr-app](https://herdr.dev) (version 0.1.16 ou plus).
 
 Ce qu'il ajoute au layout `main` :
 - une barre latérale (better-sidebar) avec les espaces, leurs onglets et leurs agents ;
-- des espaces qu'on peut plier ;
+- des espaces qu'on peut plier, qui se déplient quand un agent finit ou t'attend ;
+- sous chaque espace, les agents triés par état puis par activité récente ;
+- le nom des agents qui travaillent, t'attendent ou ont fini, en couleur et parcouru par une vague ;
 - les sous-agents de Claude Code sous leur session ;
 - un bouton pause pour les sessions Claude ;
 - les logos et couleurs des projets PhpStorm ;
@@ -94,5 +96,6 @@ f=~/.claude/settings.json; cp "$f" "$f.bak" && jq '
 
 - Ce sont des copies figées : elles ne suivent pas les mises à jour du layout `main`, ni celles du mod better-sidebar d'origine.
 - `hc-shell` relance une session avec la commande `claude` d'un zsh interactif. Si ton `.zshrc` définit une fonction `claude`, c'est elle qui sera utilisée.
+- tab-titles est réglé pour des titres de 120 caractères au plus (40 par défaut) : la barre latérale ne coupe un nom qu'au bout de la ligne. Les pastilles de la barre d'onglets restent limitées à 170 px.
 - tab-titles peut aussi nommer les onglets avec un modèle (via `llm.js`), mais seulement si on le configure : la config fournie se contente des titres de session Claude.
 - better-sidebar lance des commandes : `git`, `gh` pour l'état des pull requests, `claude-pause`, et la lecture des fichiers `.idea` des projets.

@@ -1,1 +1,4 @@
-{ "follow_new_sessions": true }
+{
+  "follow_new_sessions": true,
+  "max_length": 120
+}

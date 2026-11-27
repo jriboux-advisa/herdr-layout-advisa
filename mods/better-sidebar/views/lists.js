@@ -7,8 +7,11 @@ import { agents, focused, theme, setAgentOrder } from "herdr";
 import { Spaces } from "./spaces.js";
 import { Agents } from "./agents.js";
 import { TEXT, Badge } from "./ui.js";
+import { withPanesSnapshot } from "./snapshot.js";
 
 const TABS = ["spaces", "agents"];
+// Ajout perso : l'ordre des agents sous un espace.
+const STATE_RANK = { blocked: 0, error: 0, done: 1, working: 2 };
 
 export class Lists {
   init(props, cx) {
@@ -26,7 +29,12 @@ export class Lists {
     cx.notify();
   }
 
+  // Ajout perso : tout le rendu lit les volets une seule fois (voir snapshot.js).
   render() {
+    return withPanesSnapshot(() => this.draw());
+  }
+
+  draw() {
     const t = theme();
     const collapsed = this.spaces.collapsed();
     const root = v_flex()
@@ -80,6 +88,14 @@ export class Lists {
           ? tab.settled ? [] : [{ tab }]
           : all.filter((a) => a.tab === tab.id && !pins.includes(a.address)).map((a) => ({ a })),
       );
+      // Ajout perso : les agents avant les onglets sans agent, et parmi eux ceux qui
+      // attendent une réponse, puis ceux qui ont fini sans être vus, puis ceux qui
+      // travaillent, puis les autres. À état égal, le plus récemment actif d'abord (le
+      // dernier changement d'état, la durée affichée sur sa ligne) ; les onglets sans
+      // agent gardent leur ordre.
+      const rank = (x) => (x.a ? (STATE_RANK[x.a.status] ?? 3) : 4);
+      const last = (x) => (x.a ? this.agents.since(x.a) : 0);
+      items.sort((x, y) => rank(x) - rank(y) || last(y) - last(x));
       order.push(...items.filter((x) => x.a).map((x) => x.a.address));
       const before = tree ? [tree.startsWith("└") ? "" : "│"] : [];
       return items.flatMap((x, i) => {

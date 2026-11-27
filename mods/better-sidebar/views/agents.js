@@ -7,7 +7,6 @@ import { v_flex, h_flex } from "gpui-base";
 import {
   agents,
   terminals,
-  panes,
   focused,
   spaces,
   run,
@@ -20,7 +19,12 @@ import {
 } from "herdr";
 import { findNode } from "./find-node.js";
 import { pausable, PauseButton } from "./pause.js";
+import { Shimmer } from "./shimmer.js";
+import { panesNow } from "./snapshot.js";
 import { TEXT, Icon, IconButton, GroupHeader, Menu, MenuLabel, MenuOption } from "./ui.js";
+
+// Ajout perso : les états d'un agent qui demande qu'on s'occupe de lui.
+const CALLS_YOU = new Set(["blocked", "error", "done"]);
 
 // The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
 const narrow = () => (findNode(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
@@ -39,7 +43,8 @@ function toggleSidebar() {
 
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
 
-function lead(tab, all = panes()) {
+// Ajout perso : panesNow() lit les volets une fois par rendu (voir snapshot.js).
+function lead(tab, all = panesNow()) {
   const mine = all.filter((p) => p.tab === tab.id && p.terminal);
   return mine.find((p) => p.program?.agent) ?? mine.find((p) => p.focused) ?? mine[0];
 }
@@ -655,7 +660,7 @@ export class Agents {
     const name = tab.name;
     const prog = l?.program?.name;
     // A mod's pane runs no program, but the mod may publish an icon, as Better Tabs reads it.
-    const modIcon = shared("mod-icons")?.[panes().find((p) => p.tab === tab.id && p.mod)?.mod];
+    const modIcon = shared("mod-icons")?.[panesNow().find((p) => p.tab === tab.id && p.mod)?.mod];
     const pic =
       icon(l?.program, 16, t.dim) ?? (modIcon ? svg(modIcon).size(16).flex_none().text_color(t.dim) : null);
     return h_flex()
@@ -716,12 +721,17 @@ export class Agents {
       .gap(5)
       .items_center()
       .child(
-        div()
-          .min_w(0)
-          .max_w(namesSpace ? 140 : 200)
-          .truncate()
-          .text_color(idle ? t.muted : t.foreground)
-          .child(name),
+        // Ajout perso : un agent qui attend une réponse (ou qui a fini sans être vu)
+        // a son nom à la couleur de son état, parcouru par une vague claire.
+        // Ajout perso : le nom n'est coupé qu'au bout de la ligne, plus à 140 ou 200 px.
+        // Ajout perso : de même pour un agent qui travaille, à la couleur `working`.
+        CALLS_YOU.has(a.status) || a.status === "working"
+          ? Shimmer(name, t[a.status === "error" ? "blocked" : a.status], t.foreground)
+          : div()
+              .min_w(0)
+              .truncate()
+              .text_color(idle ? t.muted : t.foreground)
+              .child(name),
       )
       // The space, quietly after the name.
       .when(namesSpace && Boolean(a.space_name), (el) =>

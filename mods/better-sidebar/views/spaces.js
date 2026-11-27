@@ -24,6 +24,7 @@ import { findNode } from "./find-node.js";
 import { TEXT, Icon, IconButton, Badge } from "./ui.js";
 import { readPhpStorm } from "./phpstorm.js";
 import { pausable, PauseButton } from "./pause.js";
+import { panesNow } from "./snapshot.js";
 
 const USUAL_BRANCHES = new Set(["main", "master"]);
 const rowHeight = ({ tree }) => (tree ? 28 : 30);
@@ -334,7 +335,7 @@ export class Spaces {
   // Spaces in order, each worktree space moved under its main checkout's.
   ordered() {
     const sp = spaces();
-    const ps = panes();
+    const ps = panesNow(); // Ajout perso : une lecture par rendu (snapshot.js).
     const ready = (w) =>
       this.shown.has(w.id) ||
       checkoutKey(w, ps) in this.git ||
@@ -525,7 +526,7 @@ export class Spaces {
   // The branch and PR must describe the same checkout: the space's first
   // terminal, matching Herdr's space naming and worktree grouping semantics.
   checkoutStatus(w) {
-    const ps = panes();
+    const ps = panesNow(); // Ajout perso : une lecture par rendu (snapshot.js).
     const folder = spaceFolder(w, ps);
     const tabs = new Set((w.tabs ?? []).map((tab) => tab.id));
     const branch =
